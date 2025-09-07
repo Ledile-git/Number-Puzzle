@@ -1,0 +1,124 @@
+* {
+    box-sizing: border-box;
+}
+
+div.header{
+    background-color: sandybrown;
+    text-align: center;
+    padding: 4px;
+}
+
+ul.topnav {
+    display: flex;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    background-color: burlywood;
+    justify-content: flex-end;
+}
+
+ul.topnav li psize{
+    display: grid;
+    color: black;
+    padding: 8px 16px;
+    text-decoration: none;
+}
+
+ul.topnav li psize:hover {
+    background-color: sandybrown;
+    color: brown;
+}
+
+.column{
+    float: left;
+    padding: 10px;
+}
+
+.column.side {
+    width: 30%;
+}
+
+.column.middle {
+    width: 40%;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh; 
+}
+
+.row::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+@media screen and (max-width: 600px) {
+    .column.side, .column.middle{
+        width: 100%;
+    }
+}
+
+h1 {
+    color: brown;
+}
+
+body{
+    background-color: antiquewhite;
+}
+
+p {
+    color: brown;
+}
+
+h2 {
+    color: brown;
+    width: auto;;
+    padding: 5px;
+    border: 2px solid sandybrown;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+h3 {
+    color: brown;
+    width: auto;;
+    padding: 5px;
+    border: 2px solid sandybrown;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+h2:hover {
+    background-color: sandybrown;
+}
+
+.grid {
+    display: grid;
+    width: 200px;
+    height: 200px;
+    grid-gap: 5px;  
+    grid-template-columns: repeat(var(--grid-size), 1fr);
+    grid-template-rows: repeat(var(--grid-size), 1fr);
+}
+
+.tile {
+    background-color: sandybrown;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+#instructions {
+    background-color: #f9f9f9;
+    padding: 10px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+}
+
+
