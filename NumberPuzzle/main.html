@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Number Puzzle</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <div class="header">
     <h1>Ready to Puzzle!</h1>
@@ -30,20 +32,27 @@
     </div>
 
     <div class="column side">
-        <div id="instructions" class="hidden">
-            <ol>
-                <li>Click "New Game" to start a puzzle.</li>
-                <li>Choose the size (N) of the board (3x3, 4x4, etc.).</li>
-                <li>The tiles are numbered, with one empty space.</li>
-                <li>Click a tile adjacent to the empty space to slide it into that space.</li>
-                <li>Continue sliding tiles to arrange all numbers in order from 1 to N, with the empty space at the end.</li>
-                <li>When all numbers are in order, you win!</li>
-            </ol>
-        </div>
+      <div id="instructions" class="hidden">
+        <ol>
+          <li>Click "New Game" to start a puzzle.</li>
+          <li>Choose the size (N) of the board (3x3, 4x4, etc.).</li>
+          <li>The tiles are numbered, with one empty space.</li>
+          <li>Click a tile adjacent to the empty space to slide it into that space.</li>
+          <li>Continue sliding tiles to arrange all numbers in order from 1 to N, with the empty space at the end.</li>
+          <li>When all numbers are in order, you win!</li>
+        </ol>
+      </div>
+      <div id="leaderboard" class="hidden"></div>
     </div>
+
   </div>
 
   <!-- external JS -->
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="script.js"></script>
 </body>
+
 </html>
+
+<!-- New Addition: High scores, leaderboard, load puzzle configurations -->

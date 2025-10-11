@@ -1,22 +1,19 @@
+// Calling HTML elements into JS as variables
 const toPlayBtn = document.getElementById("how_to_play");
 const instructionsDiv = document.getElementById("instructions");
-
 const quitBtn = document.getElementById("quit_game");
-
-
-toPlayBtn.addEventListener("click", function(event) {
-    event.preventDefault(); // prevent default link behavior
-    instructionsDiv.classList.toggle("hidden"); // show/hide instructions
-});
-
 const newGameBtn = document.getElementById("new_game");
 const gameBoard = document.getElementById("game_board");
 const timerDisplay = document.getElementById("timer");
+const highScoresBtn = document.getElementById("high_scores");
+const leaderboardDiv = document.getElementById("leaderboard");
 
+// Game states
 let emptyIndex = null;
 let gridSize = 0;
 let timerInterval;
 let timerElapsed = 0;
+let formattedTime = "00:00"
 
 // Utility functions
 function getRow(index, gridSize) {
@@ -36,24 +33,23 @@ function shuffle(array) {
 }
 
 function startTimer() {
-    timerElapsed = 0;
-    timerDisplay.textContent = "Time: 00:00";
-    clearInterval(timerInterval);
-    timerInterval = setInterval(function () {
-        timerElapsed++;
-        let minutes = Math.floor(timerElapsed / 60);
-        let seconds = timerElapsed % 60;
+  timerElapsed = 0;
+  timerDisplay.textContent = "Time: 00:00";
+  clearInterval(timerInterval);
+  timerInterval = setInterval(function () {
+    timerElapsed++;
+    let minutes = Math.floor(timerElapsed / 60);
+    let seconds = timerElapsed % 60;
 
-        // Format with leading zeros (e.g. 01:05 instead of 1:5)
-        let formattedTime =
-            String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    formattedTime =
+      String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
 
-        timerDisplay.textContent = "Time: " + formattedTime;
-    }, 1000);
+    timerDisplay.textContent = "Time: " + formattedTime;
+  }, 1000);
 }
 
 function stopTimer() {
-    clearInterval(timerInterval);
+  clearInterval(timerInterval);
 }
 
 function checkWin() {
@@ -95,7 +91,10 @@ function handleTileClick(event) {
 
     if (checkWin()) {
       stopTimer();
-      alert("🎉 You solved the puzzle!");
+      //get player name for saving score
+      let playerName = prompt(`🎉 You solved the puzzle in ${formattedTime}!\nEnter your name:`, "Player");
+      loadHighScores(gridSize);
+      submitScore(playerName, gridSize, formattedTime);
     }
   }
 }
@@ -124,11 +123,80 @@ function createBoard(size) {
     } else {
       tile.style.backgroundColor = "sandybrown";
     }
-    
+
     tile.addEventListener("click", handleTileClick);
     gameBoard.appendChild(tile);
   }
 }
+
+//jQUery AJAX
+function submitScore(name, size, time) {
+  $.ajax({
+    url: "highscores.asp",  // ✅ correct file name
+    type: "POST",
+    data: {
+      name: name,
+      gridSize: size,
+      time: time
+    },
+    dataType: "json",
+    success: function (res) {
+      alert("✅ " + res.message);
+      loadHighScores(size); // show updated leaderboard immediately
+    },
+    error: function (xhr, status, error) {
+      console.error("❌ Failed to save score:", xhr.responseText || status);
+      alert("Could not save score! (check console)");
+    }
+  });
+}
+
+
+function loadHighScores(size, limit = 10) {
+  $.getJSON('highscores.asp', { gridSize: size, limit: limit })
+    .done(function (data) {
+      console.log("Raw data:", data);
+      renderLeaderboard(data, size);
+    })
+
+    .fail(function (xhr) {
+      console.error("Failed:", xhr.status, xhr.responseText);
+      alert("AJAX failed: " + xhr.status);
+    });
+}
+
+function renderLeaderboard(rows, size) {
+  // Filter by current board size
+  const filteredRows = rows.filter(r => r.gridSize == size);
+
+  let html = `<h4>High Scores: ${size}x${size}</h4>`;
+
+  if (!filteredRows || filteredRows.length === 0) {
+    html += `<p>No scores yet for this board size - be the first!</p>`;
+  } else {
+    html += `<ol>`;
+    filteredRows.forEach((r, idx) => {
+      html += `<li>${r.name}:  ${r.formattedTime}</li>`;
+    });
+    html += `</ol>`;
+  }
+
+  // Add a close button
+  html += `<div style="margin-top: 8px;">
+                <button id="close_leaderboard">Close</button>
+             </div>`;
+
+  leaderboardDiv.innerHTML = html;
+  leaderboardDiv.classList.remove("hidden");
+
+  // Close button listener
+  $("#close_leaderboard").on("click", function () {
+    leaderboardDiv.classList.add("hidden");
+  });
+}
+
+
+
 
 // Event listeners
 newGameBtn.addEventListener("click", (event) => {
@@ -144,22 +212,41 @@ newGameBtn.addEventListener("click", (event) => {
   startTimer();
 });
 
-quitBtn.addEventListener("click", function(event) {
-    event.preventDefault();
+toPlayBtn.addEventListener("click", function (event) {
+  event.preventDefault(); // prevent default link behavior
+  instructionsDiv.classList.toggle("hidden"); // show/hide instructions
+});
 
-    // Stop the timer
-    stopTimer();
 
-    // Clear the game board
-    gameBoard.innerHTML = "";
+quitBtn.addEventListener("click", function (event) {
+  event.preventDefault();
 
-    // Reset timer display
-    timerDisplay.textContent = "Time: 00:00";
+  // Stop the timer
+  stopTimer();
 
-    // Optionally, reset variables
-    emptyIndex = null;
-    gridSize = 0;
+  // Clear the game board
+  gameBoard.innerHTML = "";
 
-    alert("Game quit. The board has been cleared.");
+  // Reset timer display
+  timerDisplay.textContent = "Time: 00:00";
+
+  // Optionally, reset variables
+  emptyIndex = null;
+  gridSize = 0;
+
+  alert("Game quit. The board has been cleared.");
+});
+
+highScoresBtn.addEventListener("click", function (event) {
+  event.preventDefault();
+
+  //default to the active board size
+  let defaultSize = (gridSize % gridSize >= 3) ? gridSize : 3;
+  let size = parseInt(prompt("Which board size highscore?", defaultSize))
+  if (isNaN(size) || size < 3 || size > 10) {
+    alert("Please enter a valid size e.g. 3 for 3x3 board");
+    return;
+  }
+  loadHighScores(size);
 });
 
